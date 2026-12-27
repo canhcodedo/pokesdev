@@ -1,0 +1,561 @@
+/* ============================================================
+   POKéDEX - FILE CSS (đã tách dòng, thêm chú thích cho dễ học)
+
+   📌 LỚP ẢO ::before VÀ ::after LÀ GÌ?
+   - ::before : tạo thêm một "phần tử con" ẢO đứng TRƯỚC nội dung thật của phần tử.
+   - ::after  : tạo thêm một "phần tử con" ẢO đứng SAU nội dung thật của phần tử.
+   - Chúng KHÔNG có thẻ trong file HTML, nên không cần sửa HTML khi muốn thêm
+     đường viền bo, chấm đèn, vòng tròn trang trí... chỉ cần vẽ bằng CSS.
+   - Điều kiện BẮT BUỘC để hiện ra: phải khai báo `content: "";`
+     (nếu thiếu `content` thì trình duyệt sẽ không hiển thị lớp ảo).
+   - Thường đi kèm `position: absolute;` để định vị tự do so với phần tử cha
+     (cha phải có `position: relative;`), giống như vẽ thêm một lớp đè lên.
+   - Trong file này, ::before / ::after được dùng để vẽ:
+       + viền đậm lệch phía sau vỏ máy (tạo hiệu ứng 3D),
+       + các đường cong bo của nắp máy,
+       + bóng mờ & điểm sáng trên từng bóng đèn,
+       + 2 chấm đỏ nhỏ đầu màn hình,
+       + đường nối/gờ lồi ở bản lề và nửa phải.
+   - Lưu ý: `:before` (1 dấu hai chấm) và `::before` (2 dấu) hoạt động giống hệt
+     nhau; ở đây dùng `::before`/`::after` theo cú pháp CSS3 chuẩn.
+   ============================================================ */
+
+/* Nạp font chữ "Saira Semi Condensed" từ Google Fonts (các weight 300-600) */
+@import url(https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@300;400;500;600&display=swap);
+
+/* ============================================================
+   1. RESET & THIẾT LẬP CHUNG
+   ============================================================ */
+
+/* Nhóm các phần tử cần căn giữa theo cả 2 chiều (dùng chung kiểu flex-center) */
+.container .left-screen__bottom,
+.container .left-screen__bottom .main-screen__display .not-found-message,
+.container .left-screen__bottom .main-screen__display .search-message,
+.container .left-screen__bottom .main-screen__top-lights,
+.container .left-screen__top .light-container,
+.container .right-screen__bottom .info-container,
+.flex-center,
+body {
+  align-items: center;      /* căn giữa theo chiều dọc */
+  display: flex;            /* bật chế độ Flexbox */
+  justify-content: center;  /* căn giữa theo chiều ngang */
+}
+
+/* Đặt lại margin/padding mặc định của trình duyệt; border tính vào kích thước */
+* {
+  box-sizing: border-box;
+  font-family: Saira Semi Condensed, sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+/* Toàn trang: ảnh nền phủ kín màn hình, tối thiểu-full viewport */
+body {
+  background-image: url(bg.png);
+  background-repeat: no-repeat;
+  background-size: cover;
+  min-height: 100vh;
+  min-width: 100vw;
+}
+
+/* Khung tổng: lưới 2 cột bằng nhau (nửa trái | nửa phải) */
+.container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-left: 4rem;        /* đẩy khung sang phải 4rem như trang mẫu */
+  min-height: 500px;
+  min-width: 750px;
+}
+
+/* ============================================================
+   2. NỬA TRÁI - VỎ MÁY ĐỎ (.left-screen)
+   ============================================================ */
+
+.container .left-screen {
+  background-color: #cd1030;
+  border: 2px solid #73121e;
+  border-radius: 20px;
+  position: relative;       /* làm "mốc" để các ::before/::after absolute bám theo */
+}
+
+/* ::before: vẽ một bản vỏ màu đậm #73121e lệch nhẹ sang trái & lên trên
+   => tạo cảm giác máy có chiều sâu (viền 3D phía sau). z-index:-1 đẩy ra sau nội dung. */
+.container .left-screen::before {
+  background-color: #73121e;
+  border: 2px solid #73121e;
+  border-radius: 20px;
+  content: "";
+  height: 101%;
+  left: -3%;
+  position: absolute;
+  top: -2px;
+  width: 100%;
+  z-index: -1;
+}
+
+/* --- 2.1 Hàng đèn báo phía trên --- */
+.container .left-screen__top {
+  display: flex;
+  height: 18%;
+  position: relative;
+  width: 100%;
+}
+
+/* Hai lớp ảo dùng chung: tạo nội dung rỗng + định vị tuyệt đối,
+   sau đó từng ::before / ::after sẽ vẽ nửa đường cong riêng của nó. */
+.container .left-screen__top::after,
+.container .left-screen__top::before {
+  content: "";
+  position: absolute;
+}
+.container .left-screen__top::after,
+.container .left-screen__top::before {
+  border-radius: 50% 0 50% 0;
+  height: calc(100% - 5px);
+}
+
+/* ::before: vẽ đường cong gờ dưới (màu đen mờ) ở nửa trái */
+.container .left-screen__top::before {
+  border-bottom: 5px solid rgba(0, 0, 0, .5);
+  width: 55%;
+}
+
+/* ::after: vẽ đường cong gờ trên (màu đen mờ) ở nửa phải */
+.container .left-screen__top::after {
+  border-top: 5px solid rgba(0, 0, 0, .5);
+  right: 0;
+  top: 20%;
+  width: 46%;
+}
+
+/* Mỗi bóng đèn nhỏ: hình tròn có viền đen, tự làm mốc cho lớp ảo bóng bên trong */
+.container .left-screen__top .light {
+  border: 1px solid #000;
+  border-radius: 100%;
+  height: 1.5rem;
+  margin-right: .5rem;
+  margin-top: 1rem;
+  position: relative;
+  width: 1.5rem;
+}
+
+/* ::before + ::after của mỗi bóng đèn: tạo 2 lớp tròn chồng lên để giả bóng nhựa */
+.container .left-screen__top .light::after,
+.container .left-screen__top .light::before {
+  content: "";
+  position: absolute;
+}
+
+/* Màu của bóng đèn VÀ điểm sáng ::after (đồng màu để nổi khối) */
+.container .left-screen__top .light--red,
+.container .left-screen__top .light--red::after {
+  background-color: #ee0707;
+}
+.container .left-screen__top .light--yellow,
+.container .left-screen__top .light--yellow::after {
+  background-color: #dde214;
+}
+.container .left-screen__top .light--green,
+.container .left-screen__top .light--green::after {
+  background-color: #91f913;
+}
+.container .left-screen__top .light--blue,
+.container .left-screen__top .light--blue::after {
+  background-color: #0ad1ff;
+}
+
+/* ::before: vòng tròn tối mờ bao quanh đáy bóng đèn (tạo bóng đổ) */
+.container .left-screen__top .light::before {
+  background-color: rgba(0, 0, 0, .2);
+  border-radius: 100%;
+  bottom: 0;
+  height: 90%;
+  left: 50%;
+  -webkit-transform: translateX(-50%);
+  transform: translateX(-50%);
+  width: 90%;
+}
+
+/* ::after: điểm sáng nhỏ lệch trái-trên để bóng đèn trông bóng bẩy */
+.container .left-screen__top .light::after {
+  border-radius: 100%;
+  height: 60%;
+  left: 10%;
+  top: 10%;
+  width: 60%;
+}
+
+/* Vòng tròn trắng lớn chứa đèn xanh dương */
+.container .left-screen__top .light-container {
+  background-color: #fff;
+  border: 1px solid #000;
+  border-radius: 100%;
+  height: 3.8rem;
+  margin: .8rem 1rem 0;
+  position: relative;
+  width: 3.8rem;
+}
+
+/* Đèn xanh dương bên trong vòng trắng to hơn bình thường */
+.container .left-screen__top .light-container .light {
+  height: 2.8rem;
+  margin: 0;
+  width: 2.8rem;
+}
+
+/* --- 2.2 Khu vực màn hình chính phía dưới --- */
+.container .left-screen__bottom {
+  height: 78%;
+  position: relative;
+}
+
+/* ::after: vẽ góc bo + viền đậm ở cạnh trái-dưới của thân máy */
+.container .left-screen__bottom::after {
+  border-bottom: 2px solid #73121e;
+  border-bottom-left-radius: 20px;
+  border-left: 2px solid #73121e;
+  content: "";
+  height: 100%;
+  position: absolute;
+  width: 90%;
+}
+
+/* Khung màn hình xám #dedede: lưới 3 hàng (đèn nhỏ | ảnh | loa) */
+.container .left-screen__bottom .main-screen {
+  align-items: center;
+  background-color: #dedede;
+  border: 1px solid #000;
+  border-radius: 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: .1fr .75fr .15fr;
+  height: 90%;
+  justify-content: center;
+  margin-right: .8rem;
+  padding: 0 1rem;
+  position: relative;
+  width: 75%;
+}
+
+/* Hàng đầu màn hình: trải toàn bộ 2 cột, làm mốc cho 2 chấm đỏ ::before/::after */
+.container .left-screen__bottom .main-screen__top-lights {
+  grid-column: 1 / span 2;
+  height: 100%;
+  position: relative;
+  width: 100%;
+}
+
+/* ::before & ::after: vẽ 2 chấm tròn đỏ nhỏ cạnh nhau (giả đèn báo màn hình) */
+.container .left-screen__bottom .main-screen__top-lights::after,
+.container .left-screen__bottom .main-screen__top-lights::before {
+  background-color: #cd1030;
+  border: 2px solid #73121e;
+  border-radius: 100%;
+  content: "";
+  height: 10px;
+  width: 10px;
+}
+.container .left-screen__bottom .main-screen__top-lights::before {
+  margin-right: 1rem;
+}
+
+/* Màn hình hiển thị ảnh Pokemon: nền GIF nhiễu + viền đen bo góc */
+.container .left-screen__bottom .main-screen__display {
+  background-image: url(screen.gif);
+  border: 1px solid #000;
+  border-radius: 10px;
+  grid-column: 1 / span 2;
+  height: 100%;
+  width: 100%;
+}
+
+/* Vùng chứa ảnh Pokemon sau khi tìm kiếm thành công (ảnh căn giữa) */
+.container .left-screen__bottom .main-screen__display .pokemon-image {
+  align-items: center;
+  background-position: 50%;
+  background-repeat: no-repeat;
+  background-size: 70% auto;
+  display: flex;
+  height: 100%;
+  justify-content: center;
+  width: 100%;
+}
+
+/* Trạng thái mặc định: ảnh Poké Ball trước khi nhập tên */
+.container .left-screen__bottom .main-screen__display .pokemon-image-start {
+  background-image: url(pokeball.png);
+  background-position: 50%;
+  background-repeat: no-repeat;
+  background-size: 70% auto;
+  height: 100%;
+  width: 100%;
+}
+
+.container .left-screen__bottom .main-screen__display .pokemon-image img {
+  width: 150px;
+}
+
+/* Thông báo "đang tìm" / "không tìm thấy" (ẩn mặc định, bật khi có class tương ứng) */
+.container .left-screen__bottom .main-screen__display .not-found-message,
+.container .left-screen__bottom .main-screen__display .search-message {
+  display: none;
+  font-size: 1.8rem;
+  height: 100%;
+}
+
+/* Hiệu ứng nhấp nháy chữ khi đang tìm kiếm */
+.container .left-screen__bottom .main-screen__display .search-message {
+  -webkit-animation: blinking .6s ease-in-out infinite alternate;
+  animation: blinking .6s ease-in-out infinite alternate;
+}
+@-webkit-keyframes blinking {
+  0% { color: #fff; }
+  to { color: #000; }
+}
+@keyframes blinking {
+  0% { color: #fff; }
+  to { color: #000; }
+}
+.container .left-screen__bottom .main-screen__display.is-searching .pokemon-image { display: none; }
+.container .left-screen__bottom .main-screen__display.is-searching .search-message { display: flex; }
+.container .left-screen__bottom .main-screen__display.is-not-found .pokemon-image { display: none; }
+.container .left-screen__bottom .main-screen__display.is-not-found .not-found-message { display: flex; }
+
+/* Đèn tròn nhỏ + 4 vạch loa dưới màn hình */
+.container .left-screen__bottom .main-screen__speaker-light {
+  background-color: #cd1030;
+  border: 1px solid #000;
+  border-radius: 100%;
+  grid-column: 1 / span 1;
+  height: 1.8rem;
+  margin-left: .5rem;
+  width: 1.8rem;
+}
+.container .left-screen__bottom .main-screen__speaker {
+  margin-left: auto;
+  margin-right: .5rem;
+}
+.container .left-screen__bottom .main-screen__speaker > * {
+  background-color: #4d4d4d;
+  border-radius: 10px;
+  height: .3rem;
+  margin-top: 3px;
+  width: 3.8rem;
+}
+
+/* --- 2.3 Bản lề nối giữa 2 nửa máy --- */
+.container .left-screen__joint {
+  background-color: #cd1030;
+  border-left: 2px solid #73121e;
+  border-radius: 15px;
+  border-right: 2px solid #73121e;
+  bottom: -2px;
+  height: 98%;
+  position: absolute;
+  right: -5px;
+  width: 10%;
+  z-index: 2;
+}
+
+/* ::before + ::after của bản lề: tạo đường gờ cong ở đỉnh và chốt tròn ở đáy */
+.container .left-screen__joint::after,
+.container .left-screen__joint::before {
+  content: "";
+  position: absolute;
+}
+.container .left-screen__joint::before {
+  border-radius: 50%;
+  border-top: 2px solid #73121e;
+  height: 20px;
+  width: 100%;
+}
+.container .left-screen__joint::after {
+  background-color: #891524;
+  border: 2px solid #73121e;
+  border-radius: 50%;
+  bottom: -2px;
+  height: 18px;
+  right: -2px;
+  width: 100%;
+}
+
+/* 4 vạch ngang trên bản lề (nth-of-type chỉnh vị trí vạch 2, 3, 4) */
+.container .left-screen__joint .joint {
+  border-radius: 100%;
+  border-top: 2px solid #73121e;
+  height: 1rem;
+  position: absolute;
+  top: 6%;
+  width: 100%;
+  z-index: 3;
+}
+.container .left-screen__joint .joint:nth-of-type(2) { top: 8%; }
+.container .left-screen__joint .joint:nth-of-type(3) { top: 88%; }
+.container .left-screen__joint .joint:nth-of-type(4) { top: 90%; }
+
+/* Dải sáng mờ chạy dọc bản lề */
+.container .left-screen__joint .joint__reflextion {
+  background-color: hsla(0, 0%, 100%, .2);
+  height: 98%;
+  left: 10%;
+  position: absolute;
+  width: 15%;
+}
+
+/* ============================================================
+   3. NỬA PHẢI - BẢNG ĐIỀU KHIỂN (.right-screen)
+   ============================================================ */
+
+.container .right-screen {
+  border-bottom-right-radius: 20px;
+  margin: 1.5rem 3rem 1.2rem 0;
+  position: relative;
+}
+
+/* --- 3.1 Nắp góc trên bên phải --- */
+.container .right-screen__top::after,
+.container .right-screen__top::before {
+  content: "";
+  position: absolute;
+}
+.container .right-screen__top div,
+.container .right-screen__top::after,
+.container .right-screen__top::before {
+  background-color: #cd1030;
+  border-right: 3px solid #73121e;
+  border-top: 3px solid #73121e;
+  border-top-right-radius: 30px;
+  width: 50%;
+}
+/* ::before: nắp bo tròn nhỏ phía trên */
+.container .right-screen__top::before {
+  border-top: 3px solid #73121e;
+  border-top-right-radius: 50%;
+  height: 18%;
+}
+/* ::after: phần nối bo tròn sang thân dưới */
+.container .right-screen__top::after {
+  background-color: #cd1030;
+  border-bottom-left-radius: 50%;
+  height: 15%;
+  right: 0;
+  width: 350px;
+}
+.container .right-screen__top div {
+  height: 50%;
+  position: absolute;
+  right: 0;
+}
+
+/* --- 3.2 Thân dưới màu đỏ chứa ô nhập & bảng kết quả --- */
+.container .right-screen__bottom {
+  background-color: #cd1030;
+  border: 2px solid #73121e;
+  border-radius: 0;
+  border-bottom-right-radius: 20px;
+  border-top: none;
+  height: 84%;
+  margin-top: 22%;
+  padding: 1.5rem 2rem;
+  position: relative;
+  width: 100%;
+}
+
+/* ::before & ::after: vẽ 2 đường cong gờ ở mép trên nối với nắp (tạo khớp nối bo) */
+.container .right-screen__bottom::after,
+.container .right-screen__bottom::before {
+  content: "";
+  position: absolute;
+}
+.container .right-screen__bottom::before {
+  border-left: 2px solid #73121e;
+  border-top: 5px solid #73121e;
+  border-top-right-radius: 50%;
+  height: 10%;
+  top: -2%;
+  width: 35%;
+}
+.container .right-screen__bottom::after {
+  border-bottom: 5px solid #73121e;
+  border-bottom-left-radius: 50%;
+  height: 10%;
+  margin-right: 2rem;
+  right: 0;
+  top: -4%;
+  width: 45%;
+}
+
+/* Khung trong cùng chứa hướng dẫn, ô tìm kiếm, datalist và bảng thông tin */
+.container .right-screen__bottom .info-container {
+  border: 2px solid #73121e;
+  border-radius: 0;
+  border-bottom-right-radius: 20px;
+  border-right: 5px solid #73121e;
+  border-top: none;
+  flex-direction: column;
+  padding: 1rem;
+}
+
+/* Ô nhập & bảng thông tin dùng chung nền xanh đậm #032d28, chữ trắng */
+.container .right-screen__bottom .info-container .info-input,
+.container .right-screen__bottom .info-container .info-screen {
+  background-color: #032d28;
+  border-radius: 5px;
+  color: #fff;
+}
+
+/* Ô nhập tên Pokemon */
+.container .right-screen__bottom .info-container .info-input {
+  border: none;
+  height: 1.5rem;
+  outline: none;
+  text-align: center;
+  width: 90%;
+}
+
+/* Bảng kết quả 5 ô (Name / Type / Height / Weight / Bio) */
+.container .right-screen__bottom .info-container .info-screen {
+  display: flex;
+  flex-wrap: wrap;
+  font-size: small;
+  height: 260px;
+  margin-top: 1rem;
+  padding: .5rem 1rem;
+  width: 220px;
+}
+.container .right-screen__bottom .info-container .info {
+  padding: 3px 0;
+  width: 50%;
+}
+
+/* Thanh cuộn mảnh khi nội dung Bio dài */
+.container .right-screen__bottom .info-container .info-screen::-webkit-scrollbar {
+  width: .5em;
+}
+.container .right-screen__bottom .info-container .info-screen::-webkit-scrollbar-thumb {
+  background-color: hsla(0, 0%, 100%, .2);
+  border-radius: 10px;
+}
+
+/* Nhãn Name/Type/... : chữ thường nhưng hiển thị IN HOA + gạch dưới */
+.container .right-screen__bottom .info-container .info-screen .label {
+  font-size: 13.5px;
+  padding-bottom: 4px;
+  text-decoration: underline;
+  text-transform: uppercase;
+}
+
+/* Giá trị do JS điền vào (<div class="desc">) */
+.container .right-screen__bottom .info-container .info-screen .desc {
+  margin-left: 0;
+  text-transform: capitalize;
+}
+
+/* Bio chiếm hàng riêng, rộng hơn các ô còn lại */
+.container .right-screen__bottom .info-container .info-screen #bio,
+.container .right-screen__bottom .info-container .info-screen #evolution {
+  grid-area: 3 / span 1 / span 2;
+}
+.container .right-screen__bottom .info-container .info-screen #bio .desc {
+  width: 180px;
+}

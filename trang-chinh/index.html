@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<!-- ============================================================
+     TRANG CHỦ - POKÉDEX (PokemonDev)
+     Cấu trúc chia thành 2 khu vực chính nằm trong .container:
+       - .left-screen  : nửa trái (đèn + màn hình ảnh Pokemon + bản lề)
+       - .right-screen : nửa phải (ô tìm kiếm + bảng thông tin)
+     ============================================================ -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PokemonDev</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="root">
+    <!-- ========================================================
+         PHẦN 1: KHUNG CHÍNH (.container)
+         CSS dùng display:grid với 2 cột bằng nhau (1fr 1fr)
+         ======================================================== -->
+    <div class="container">
+
+      <!-- ====================================================
+           PHẦN 1A: NỬA TRÁI - VỎ MÁY POKÉDEX (.left-screen)
+           Gồm 3 khối: đèn trên, màn hình dưới, bản lề giữa
+           ==================================================== -->
+      <div class="left-screen">
+
+        <!-- 1A.1: Hàng đèn báo phía trên (1 đèn xanh dương trong vòng tròn trắng + đỏ/vàng/xanh lá) -->
+        <div class="left-screen__top">
+          <div class="light-container">
+            <div class="light light--blue"></div>
+          </div>
+          <div class="light light--red"></div>
+          <div class="light light--yellow"></div>
+          <div class="light light--green"></div>
+        </div>
+
+        <!-- 1A.2: Khu vực màn hình chính phía dưới -->
+        <div class="left-screen__bottom">
+          <div class="main-screen">
+            <!-- 2 chấm đỏ nhỏ đầu màn hình (trang trí) -->
+            <div class="main-screen__top-lights"></div>
+
+            <!-- #display: vùng chứa ảnh Pokemon animated.
+                 Mặc định là .pokemon-image-start (ảnh Poké Ball);
+                 sau khi tìm kiếm, script.js thay bằng .pokemon-image > <img> -->
+            <div id="display" class="main-screen__display">
+              <div class="pokemon-image-start">
+                <img>
+              </div>
+            </div>
+
+            <!-- Đèn tròn nhỏ bên trái dưới màn hình -->
+            <div class="main-screen__speaker-light"></div>
+
+            <!-- 4 vạch loa bên phải dưới màn hình -->
+            <div class="main-screen__speaker">
+              <div></div>
+              <div></div>
+              <div></div>
+              <div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1A.3: Bản lề nối giữa 2 nửa máy (4 vạch ngang + dải phản chiếu) -->
+        <div class="left-screen__joint">
+          <div class="joint"></div>
+          <div class="joint"></div>
+          <div class="joint"></div>
+          <div class="joint"></div>
+          <div class="joint__reflextion"></div>
+        </div>
+      </div>
+
+      <!-- ====================================================
+           PHẦN 1B: NỬA PHẢI - BẢNG ĐIỀU KHIỂN (.right-screen)
+           Gồm 2 khối: nắp góc trên, thân dưới chứa thông tin
+           ==================================================== -->
+      <div class="right-screen">
+
+        <!-- 1B.1: Nắp góc bo tròn phía trên (chỉ mang tính trang trí) -->
+        <div class="right-screen__top">
+          <div></div>
+        </div>
+
+        <!-- 1B.2: Thân dưới màu đỏ chứa toàn bộ khu vực nhập liệu & kết quả -->
+        <div class="right-screen__bottom">
+          <div class="info-container">
+
+            <p>Press enter to get the result</p>
+
+            <!-- Ô nhập tên Pokemon.
+                 list="mylist" liên kết với <datalist> bên dưới để hiện gợi ý tên khi gõ.
+                 script.js lắng nghe phím Enter trên ô này để gọi fetch(). -->
+            <input id="search" type="text" class="info-input" placeholder="Search Pokemon Name" list="mylist">
+
+            <!-- Danh sách gợi ý tên Pokemon. Dùng fetch js để tự động đổ danh sách pokemon -->
+            <datalist id="mylist"></datalist>
+
+            <section class="info-screen">
+              <!-- Tên Pokemon  <- pokemon.name -->
+              <div id="species" class="info">
+                <div class="label">Name</div>_____
+              </div>
+              <!-- Loại Pokemon <- pokemon.types[0].type.name -->
+              <div id="type" class="info">
+                <div class="label">Type</div>_____
+              </div>
+              <!-- Chiều cao    <- pokemon.height -->
+              <div id="height" class="info">
+                <div class="label">Height</div>_____
+              </div>
+              <!-- Cân nặng    <- pokemon.weight -->
+              <div id="weight" class="info">
+                <div class="label">Weight</div>_____
+              </div>
+              <!-- Mô tả/Bio   <- ability.effect_entries (tiếng Đức, short_effect) -->
+              <div id="bio" class="info">
+                <div class="label">Bio</div>_____
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
